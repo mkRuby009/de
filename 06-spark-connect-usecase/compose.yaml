@@ -1,0 +1,41 @@
+# compose.yaml
+# Spark standalone cluster from the official Apache image.
+# One master and two workers.
+# The Spark version comes from .env (SPARK_VERSION).
+
+name: spark-connect-lab
+
+# Settings shared by every Spark service.
+x-spark: &spark
+  image: apache/spark:${SPARK_VERSION}
+  volumes:
+    - ./conf:/opt/spark/conf:ro          # same conf/ as the native install
+  networks: [lab]
+
+services:
+  spark-master:
+    <<: *spark
+    hostname: spark-master
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master --host spark-master
+    ports:
+      - "8080:8080"                     # master UI
+
+  spark-worker-1:
+    <<: *spark
+    hostname: spark-worker-1
+    depends_on: [spark-master]
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --cores 2 --memory 2g
+    ports:
+      - "8081:8081"                     # worker UI
+
+  spark-worker-2:
+    <<: *spark
+    hostname: spark-worker-2
+    depends_on: [spark-master]
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --cores 2 --memory 2g
+    ports:
+      - "8082:8081"
+
+networks:
+  lab:
+    name: spark-connect-lab
