@@ -1,11 +1,13 @@
 # Spark Connect: Thin Client, Remote Driver 
 ## Status - WIP
 
-**Objective:** Run Spark 4.3 from a thin Python client while the driver stays on the cluster, and measure what crosses the wire between them.
 
-## Why this project?
 
-In classic client mode, my laptop is the driver. It plans the job, holds the results, and has to stay up. Spark Connect splits that. The client only sends a plan and gets results back. I wanted to see how much that changes in practice, on the newest Spark, with a setup I can explain end to end.
+## Goals
+
+
+Run Spark 4.3.0 (latest) from a thin Python client while the driver stays on the cluster;  
+Understand everything under wire for spark connect and difference with Classic Spark
 
 ## Setup
 
@@ -19,9 +21,9 @@ In classic client mode, my laptop is the driver. It plans the job, holds the res
 Tools that were new to me:
 
 - [pyspark-client](https://github.com/apache/spark/tree/master/python/packaging/client): the pure-Python Spark Connect client. It only talks to a server over an `sc://` URL. It cannot run Spark by itself.
-- [apache/spark-docker](https://github.com/apache/spark-docker): where the official Spark images come from.
 
-## What runs where
+
+## Project skeleton 
 
 ```text
 Thin client (laptop)                    Server (Docker or plain install)
@@ -49,7 +51,7 @@ The Docker server and the tarball server gave the same numbers.
 
 ![Two sessions in the Connect tab](docs/img/two-sessions.png)
 
-## What I learned
+## Learnings
 
 - **Client and server versions.** I pin the client to the server's version, 4.3.0. As a test, an older 4.2.0 client still ran every check against the 4.3.0 server. On 3.5.5 I had matched them exactly.
 - **The client gets DataFrames and SQL only.** No RDD API and no `SparkContext`.
@@ -59,6 +61,6 @@ The Docker server and the tarball server gave the same numbers.
 
 My first try used Spark 3.5.5 on tutorial Docker images. The client needed full PySpark, `setuptools` on Python 3.12, and a clean `PYTHONPATH`. On 4.3 the client is one small package.
 
-## How this maps to production
+## Note for Production
 
 One long-running Spark server, many thin clients: notebooks, IDEs and apps, with no local Spark install. Spark Connect has no built-in authentication, so in production it sits behind an authenticating proxy or inside a private network.

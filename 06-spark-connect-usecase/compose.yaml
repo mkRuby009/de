@@ -51,7 +51,18 @@ services:
     ports:
       - "15002:15002"                   # Spark Connect (gRPC)
       - "4040:4040"                     # driver UI, with the Connect tab
-
+  
+  # Added to check from a plain Python image that has no Java at all.
+  thin-client:
+    image: python:3.12-slim
+    profiles: [client]
+    networks: [lab]
+    working_dir: /client
+    volumes:
+      - ./client:/client:ro
+    environment:
+      SPARK_REMOTE: sc://spark-connect:15002
+    command: sh -c "pip install -q pyspark-client==${SPARK_VERSION} 'pandas<3' && python 01_thin_client_.py"
 networks:
   lab:
     name: spark-connect-lab
