@@ -1,5 +1,5 @@
 # Spark Connect: Thin Client, Remote Driver 
-## Status - WIP
+## Status - Completed (but may commit enhancements in upcoming days)
 
 
 
@@ -18,7 +18,7 @@ Understand everything under wire for spark connect and difference with Classic S
 | Server, without Docker | The same 4.3.0 release tarball on Java 21, started by `native/start-server.sh` with the same `conf/` |
 | Client | `pyspark-client` 4.3.0 in a uv venv on Python 3.12: no jars, no JVM |
 
-Tools that were new to me:
+New tool for me:
 
 - [pyspark-client](https://github.com/apache/spark/tree/master/python/packaging/client): the pure-Python Spark Connect client. It only talks to a server over an `sc://` URL. It cannot run Spark by itself.
 
@@ -67,7 +67,7 @@ The client only knows `sc://localhost:15002`. The same four scripts in `client/`
 - **Client and server versions.** I pin the client to the server's version, 4.3.0. As a test, an older 4.2.0 client still ran checks 1 to 3 against the 4.3.0 server.
 - **The Connect server is one long-running driver.** It took all 4 cores of the cluster and kept them with no client connected. In production it needs a core limit or dynamic allocation.
 
-My first try used Spark 3.5.5 on tutorial Docker images. The client needed full PySpark, `setuptools` on Python 3.12, and a clean `PYTHONPATH`. On 4.3 the client is one small package.
+My first attempt to learn spark connect used Spark 3.5.5 on Docker images. The client needed full PySpark, `setuptools` on Python 3.12, and a clean `PYTHONPATH`. On 4.3 the client is one small package.
 
 ## How this maps to production?
 
