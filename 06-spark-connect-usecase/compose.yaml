@@ -27,7 +27,7 @@ services:
     depends_on: [spark-master]
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --cores 2 --memory 2g
     ports:
-      - "8081:8081"                  # worker UI
+      - "8081:8081"                  # worker 1 UI
 
   spark-worker-2:
     <<: *spark
@@ -35,11 +35,11 @@ services:
     depends_on: [spark-master]
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --cores 2 --memory 2g
     ports:
-      - "8082:8081"             # Pointing to worker 1 UI
+      - "8082:8081"             # worker 2 UI
 
   # The Connect server is a normal Spark driver with a gRPC endpoint.
   # --wait keeps it in the foreground, which a container needs.
-  # spark.driver.host: the name executors use to call the driver back. A common Docker
+  # spark.driver.host is the name executors use to call the driver back. A common Docker
   # network the container as well makes it easy to resolbe the hostname would also resolve
   spark-connect:
     <<: *spark
