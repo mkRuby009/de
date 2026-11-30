@@ -5,9 +5,7 @@
 
 ## Goals
 
-
-Run Spark 4.3.0 (latest) from a thin Python client while the driver stays on the cluster;  
-Understand everything under wire for spark connect and difference with Classic Spark
+Run Spark 4.3 from a thin Python client while the driver stays on the cluster, on one month of real NYC taxi data, and see what changes compared with classic Spark.
 
 ## Setup
 
@@ -34,8 +32,7 @@ Thin client (laptop)                    Server (Docker or plain install)
                                              (shuffle: Spark's own row format over Netty)
 ```
 
-The client only knows `sc://localhost:15002`. The same four scripts in `client/` ran unchanged against both servers.
-
+The client only knows `sc://localhost:15002`. The 5 scripts in `client/` ran unchanged against both servers, except only TAXI_DATA_DIR changes for the native one.
 ## Results
 
 | # | Check | What I saw |

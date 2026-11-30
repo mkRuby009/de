@@ -1,4 +1,4 @@
-# one shared driver, isolated sessions.
+# check 4: one shared driver, isolated sessions.
 
 # Run in two terminals with two boroughs, e.g. Manhattan and Queens. Both sessions
 # create a temp view named my_trips, yet each sees only its own rows: views and

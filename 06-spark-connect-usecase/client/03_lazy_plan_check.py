@@ -34,3 +34,4 @@ try:
 except Exception as err:
     print(f"3] No sparkContext on a connect client: {type(err).__name__}")
 
+spark.stop()
