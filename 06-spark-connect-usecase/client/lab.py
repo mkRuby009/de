@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 from pyspark.sql import SparkSession
 #envs
 REMOTE = os.environ.get("SPARK_REMOTE", "sc://localhost:15002")
-DATA_DIR = os.environ.get("TAX_DATA_DIR", "/data")
+DATA_DIR = os.environ.get("TAXI_DATA_DIR", "/data")
 
 TRIPS = f"{DATA_DIR}/yellow_tripdata_2026-09.parquet"
 ZONES= f"{DATA_DIR}/taxi_zone_lookup.csv"

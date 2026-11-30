@@ -1,6 +1,9 @@
-# Check 3: the client sends an unresolved plan for a wrong query that should fail.
-# Expected outcome: wrong query fails only once server analyzes the plan at an action!
-# Extra check of sparkcontext added to understand that the client has no access to JVM; it can only query to gRPC 
+# Check 3: the client sends an unresolved plan; the server checks it.
+# The client has no catalog or schema, so a misspelled column passes when the
+# DataFrame is built and fails only at the first action, in the server's analyzer
+# (UNRESOLVED_COLUMN).
+# + Extra check of sparkcontext added to understand that the client has no access to JVM; 
+# hence no RDD API supported
 import logging
 
 from pyspark.errors import AnalysisException

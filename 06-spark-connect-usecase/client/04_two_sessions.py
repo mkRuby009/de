@@ -1,4 +1,8 @@
-#Check 4: one server, many sessions, each with its own state.
+# one shared driver, isolated sessions.
+
+# Run in two terminals with two boroughs, e.g. Manhattan and Queens. Both sessions
+# create a temp view named my_trips, yet each sees only its own rows: views and
+# settings are per session. Ctrl+C ends one client; the other and the server go on.
 
 import sys
 import time

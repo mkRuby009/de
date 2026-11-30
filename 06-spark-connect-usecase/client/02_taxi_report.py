@@ -1,5 +1,9 @@
-# Reading taxi data from connect server. Data is on server.
-# Client never opens the data, it only sends the query in this file
+# Check 2: the server, not the client, reads the data.
+
+# TRIPS and ZONES are server paths (/data inside the containers), so this client
+# never sees the files. It sends SQL; the cluster reads 3.9M trips, joins the zone
+# table and returns only 8 rows (trips per pickup borough) as Arrow.
+
 
 import os
 from lab import TRIPS, ZONES, connect
