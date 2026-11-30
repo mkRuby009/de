@@ -27,7 +27,7 @@ services:
     depends_on: [spark-master]
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --cores 2 --memory 2g
     ports:
-      - "8081:8081"                  # worker UI
+      - "8081:8081"                  # worker 1 UI
 
   spark-worker-2:
     <<: *spark

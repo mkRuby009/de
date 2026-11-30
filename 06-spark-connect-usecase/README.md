@@ -15,7 +15,7 @@ Run Spark 4.3 from a thin Python client while the driver stays on the cluster, o
 | Server, with Docker | Official `apache/spark:4.3.0` image: a standalone master, two workers and the Spark Connect server, in one `compose.yaml` |
 | Server, without Docker | The same 4.3.0 release tarball on Java 21, started by `native/start-server.sh` with the same `conf/` |
 | Client | `pyspark-client` 4.3.0 in a uv venv on Python 3.12: no jars, no JVM |
-
+| Data | [NYC TLC yellow taxi trips](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page), September 2026: one Parquet file (3.9M trips) and the taxi zone lookup CSV, kept in a git-ignored `data/` folder |
 New tool for me:
 
 - [pyspark-client](https://github.com/apache/spark/tree/master/python/packaging/client): the pure-Python Spark Connect client. It only talks to a server over an `sc://` URL. It cannot run Spark by itself.
