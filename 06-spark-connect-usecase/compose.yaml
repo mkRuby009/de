@@ -63,7 +63,7 @@ services:
       - ./client:/client:ro
     environment:
       SPARK_REMOTE: sc://spark-connect:15002
-    command: sh -c "pip install -q pyspark-client==${SPARK_VERSION} 'pandas<3' && python 01_thin_client_.py"
+    command: sh -c "pip install -q pyspark-client==${SPARK_VERSION} 'pandas<3' && python 01_thin_client_test.py"
 networks:
   lab:
     name: spark-connect-lab

@@ -47,7 +47,7 @@ The client only knows `sc://localhost:15002`. The same four scripts in `client/`
 
 The Docker server and the tarball server gave the same numbers.
 
-![Query plan in the Spark UI](docs/img/wire-check.png)
+![Query plan in the Spark UI](docs/img/taxi-query-plan.png)
 
 ![Two sessions in the Connect tab](docs/img/two-sessions.png)
 
