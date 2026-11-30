@@ -1,0 +1,11 @@
+[project]
+name = "spark-connect-thin-client"
+version = "0.1.0"
+description = "Thin Spark Connect client: no JVM, no Spark install"
+requires-python = ">=3.11"
+dependencies = [
+    # Must match the server's Spark version.
+    "pyspark-client==4.3.0",
+    # pyspark-client allows pandas 3, but PySpark warns it is not fully supported yet.
+    "pandas>=2.2,<3",
+]
