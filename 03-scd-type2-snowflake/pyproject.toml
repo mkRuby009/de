@@ -1,0 +1,9 @@
+[project]
+name = "scd-type2-snowflake"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "dbt-core>=1.12.8",
+    "dbt-snowflake>=1.12.5",
+    "snowflake-connector-python<5",
+]
