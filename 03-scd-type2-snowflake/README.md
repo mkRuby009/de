@@ -2,16 +2,16 @@
 
 **Objective:** Build one SCD Type 2 dimension three ways, from the same source, and find which build keeps every version.
 
-## Why this project?
+## Project Purpose
 
-`dbt snapshot` is undoubtedly smart tool to implement Slowly Changing Dimension Type 2: `dbt snapshot`.   
+`dbt snapshot` is undoubtedly smart tool to implement Slowly Changing Dimension Type 2.    
 It works, without hassles; but I wanted to explore cases where it can fail and other approaches would be needed.
 
 My testing goal: If a row changes twice between two pipeline runs, which build keeps both versions?
 
 The base pipeline on Snowflake follows [a public tutorial](https://github.com/anshlambagit/Airbnb_Snowflake_DBT_Data_Engineer_Project), rebuilt but with the three-way approaches comparisons.
 
-## What the project does
+## Project Overview
 
 One source table holds customer records. A script applies three waves of changes. In one wave, the same customer changes twice before anything reads the table. That customer is the test case.
 
