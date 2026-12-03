@@ -4,17 +4,17 @@ sources:
     schema: raw
     tables:
       - name: hosts_src
-        description: Current state of each host. Tracks A and B read it.
+        description: Current state of each host. Approaches A and B read it.
         columns:
           - name: host_id
             data_tests:
               - not_null
               - unique
-          - name: host_change_log
-            description: change log once created, it is never updated. Only Track C will utilize it
-  - name: track_b
+      - name: host_change_log
+        description: change log is append-only. Only Approach C will utilize it
+  - name: approach_b
     database: scd_lab
     schema: marts
     tables:
       - name: dim_host_stream
-        description: Track B output. Built by Snowflake SQL, not by dbt.
+        description: Approach B output. Built by Snowflake SQL, not by dbt.
