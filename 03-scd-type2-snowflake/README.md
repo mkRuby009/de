@@ -1,6 +1,6 @@
 # SCD Type 2 on Snowflake: Snapshot vs Stream vs Log
 
-`dbt snapshot` is the usual way to build a Slowly Changing Dimension Type 2, and it works without hassle. I wanted to find where it fails and what to use instead. So I built one host dimension three ways, from the same source, to answer one question:
+`dbt snapshot` is the quick and smart approach to build a Slowly Changing Dimension Type 2, and it works without hassle. I wanted to find where it fails and what to use instead. So I built one host dimension three ways, from the same source, to answer one question:
 
 **If a row changes twice between two pipeline runs, which approach keeps both versions?**
 
@@ -28,13 +28,24 @@ One model puts the three results in the same shape, and dbt tests lock the expec
 | B — stream + procedure | `<count>` | `<time>` |
 | C — change log | `<count>` | `<time>` |
 
+## Inside dbt snapshot
+
+The first `dbt snapshot` creates the table. After that, every run on Snowflake is one `MERGE`. This is the statement from `logs/dbt.log`:
+
+![dbt snapshot MERGE from dbt.log](images/snapshot_merge.png)
+
+dbt first compares the source table with the snapshot's current rows and stages the differences in a temporary table (`HOST_SNAPSHOT__dbt_tmp`).  
+A changed host gets two staging rows: an `update` row with the current version's `dbt_scd_id`, and an `insert` row with a new one.  
+So one `MERGE` ends the old version (`when matched`) and adds the new one (`when not matched`).
+
 ## Learnings
 
-- A snapshot sees only the current state of the source. By its next run, host 3's superhost version was already overwritten, so that version is gone.
+- DBT snapshot compares the source with its own current rows, so it sees only the state at run time. Host 3's superhost value was overwritten before the next run, so it never reached the `MERGE`.
 - A standard stream returns the net change since it was last consumed. Two updates to the same row come back as one. A stream is not an event log.
 - Only the append-only log keeps every version and the real delete time. A and B can only date a hard delete with their own run time.
 - dbt snapshots are still the right tool for most dimensions. They are far less work. If a dimension must record every change, for audit, you need a change feed first.
 
-## Note
+## Note for Production
 
-The change log is written by the same scripts that change the source. In production, a CDC tool writes it.
+The change log in this project is written by the same scripts that change the source.   
+In production, a log-based CDC tool (such as Debezium) or a loader with history mode (such as Fivetran) writes it.
