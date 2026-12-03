@@ -1,46 +1,40 @@
 # SCD Type 2 on Snowflake: Snapshot vs Stream vs Log
 
-**Objective:** Implement one SCD Type 2 dimension three approaches, from the same source, and find which approach keeps every version.
+`dbt snapshot` is the usual way to build a Slowly Changing Dimension Type 2, and it works without hassle. I wanted to find where it fails and what to use instead. So I built one host dimension three ways, from the same source, to answer one question:
 
-## Project Purpose
-
-`dbt snapshot` is undoubtedly a smart tool to implement Slowly Changing Dimension Type 2 and it works, without hassles.  
-But in comparison I wanted to explore cases where it can fail and other approaches would be needed.
-
-My testing goal: If a row changes twice between two pipeline runs, which approach keeps both versions?
-
-
-## Project Overview
-
-One source table holds host records. Four SQL scripts load five hosts, then update, insert and delete rows. In one batch, host 3 changes twice, in two commits, before any approach runs. Host 3 is the test case.
-
-Three approaches turn the source into a Type 2 dimension:
-
-- **A — dbt snapshot.** Timestamp strategy, with `hard_deletes: new_record`. It reads the source table on each run.
-- **B — Snowflake stream and MERGE.** A standard stream feeds a stored procedure. In one transaction, a `MERGE` ends the current version and an `INSERT` adds the new one.
-- **C — Append-only change log.** Every change is a row in a log table. A `LEAD` window function turns the log into validity ranges. No `MERGE`.
-
-A comparison model counts the versions each approach kept. dbt tests hold those counts in place.
-
-## Results
-
-| Approach | Versions kept for host 3 |
-|---|---|
-| A — dbt snapshot | `<your count>` |
-| B — stream and MERGE | `<your count>` |
-| C — change log | `<your count>` |
-
-## Learnings
-
-- **A snapshot reads the source as it is now.** The earlier value was already overwritten, so the middle version is gone.
-- **A standard stream returns the net change since it was last consumed.** Two changes to the same row collapse into one. A stream is not an event log.
-- **Only an append-only log keeps every version.** Nothing collapses it.
-- **dbt snapshots are still the right tool for most dimensions.** They are far less work. If a dimension must record every change, for audit, you need a change feed first.
-
-## NOTE
-
-The change log is written by the same script that updates the source. In production, a CDC tool writes that log.
+**If a row changes twice between two pipeline runs, which approach keeps both versions?**
 
 ## Stack
 
-Snowflake, dbt, SQL.
+Snowflake (streams, stored procedures), dbt Core 1.12
+
+## Project Scaffolding
+
+Four SQL scripts change the source table in batches: load five hosts, update one, update host 3 twice in two commits with no pipeline run in between, then insert one host and delete another. After each batch, every approach runs once.
+
+| Approach | How it builds history |
+|---|---|
+| A — dbt snapshot | Timestamp strategy with `hard_deletes: new_record`. Compares the source table with the snapshot on each run. |
+| B — Snowflake stream + procedure | A standard stream returns the changes since it was last consumed. A stored procedure ends the current version (`MERGE`) and inserts the new one (`INSERT`) in one transaction, because the stream offset moves only at commit. |
+| C — Append-only change log | Every change is appended to a log table. A `LEAD` window function turns the log into validity ranges. |
+
+One model puts the three results in the same shape, and dbt tests lock the expected counts in place.
+
+## Results
+
+| Approach | Versions of host 3 | Host 5 delete time |
+|---|---|---|
+| A — dbt snapshot | `<count>` | `<time>` |
+| B — stream + procedure | `<count>` | `<time>` |
+| C — change log | `<count>` | `<time>` |
+
+## Learnings
+
+- A snapshot sees only the current state of the source. By its next run, host 3's superhost version was already overwritten, so that version is gone.
+- A standard stream returns the net change since it was last consumed. Two updates to the same row come back as one. A stream is not an event log.
+- Only the append-only log keeps every version and the real delete time. A and B can only date a hard delete with their own run time.
+- dbt snapshots are still the right tool for most dimensions. They are far less work. If a dimension must record every change, for audit, you need a change feed first.
+
+## Note
+
+The change log is written by the same scripts that change the source. In production, a CDC tool writes it.
