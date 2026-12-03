@@ -1,0 +1,8 @@
+models:
+  - name: dim_host_log
+    description: Approach C. Type 2 dimension built from the append-only change log
+    columns:
+      - name: host_version_key
+        data_tests: [unique, not_null]
+      - name: valid_from
+        data_tests: [not_null]
