@@ -1,4 +1,4 @@
--- wave 1: one normal change. Host 2's response rate changes from 95 to 88
+-- batch 1: one normal change. Host 2's response rate changes from 95 to 88
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE scd_wh;
 

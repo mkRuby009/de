@@ -1,30 +1,30 @@
 # SCD Type 2 on Snowflake: Snapshot vs Stream vs Log
 
-**Objective:** Build one SCD Type 2 dimension three ways, from the same source, and find which build keeps every version.
+**Objective:** Implement one SCD Type 2 dimension three approaches, from the same source, and find which approach keeps every version.
 
 ## Project Purpose
 
-`dbt snapshot` is undoubtedly smart tool to implement Slowly Changing Dimension Type 2 and it works, without hassles.  
+`dbt snapshot` is undoubtedly a smart tool to implement Slowly Changing Dimension Type 2 and it works, without hassles.  
 But in comparison I wanted to explore cases where it can fail and other approaches would be needed.
 
-My testing goal: If a row changes twice between two pipeline runs, which build keeps both versions?
+My testing goal: If a row changes twice between two pipeline runs, which approach keeps both versions?
 
 
 ## Project Overview
 
-One source table holds host records. Four SQL scripts load five hosts, then update, insert and delete rows. In one wave, host 3 changes twice, in two commits, before any build runs. Host 3 is the test case.
+One source table holds host records. Four SQL scripts load five hosts, then update, insert and delete rows. In one batch, host 3 changes twice, in two commits, before any approach runs. Host 3 is the test case.
 
-Three builds turn the source into a Type 2 dimension:
+Three approaches turn the source into a Type 2 dimension:
 
 - **A — dbt snapshot.** Timestamp strategy, with `hard_deletes: new_record`. It reads the source table on each run.
 - **B — Snowflake stream and MERGE.** A standard stream feeds a stored procedure. In one transaction, a `MERGE` ends the current version and an `INSERT` adds the new one.
 - **C — Append-only change log.** Every change is a row in a log table. A `LEAD` window function turns the log into validity ranges. No `MERGE`.
 
-A comparison model counts the versions each build kept. dbt tests hold those counts in place.
+A comparison model counts the versions each approach kept. dbt tests hold those counts in place.
 
 ## Results
 
-| Build | Versions kept for host 3 |
+| Approach | Versions kept for host 3 |
 |---|---|
 | A — dbt snapshot | `<your count>` |
 | B — stream and MERGE | `<your count>` |

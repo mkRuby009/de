@@ -1,4 +1,4 @@
--- wave 2: Intentional double change in host 3 added to understand difference in 3 approaches we have used
+-- batch 2: Intentional double change in host 3 added to understand difference in 3 approaches we have used
 -- 2 separate consecutive txs with commits happen 
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE scd_wh;
@@ -8,7 +8,8 @@ USE WAREHOUSE scd_wh;
 BEGIN TRANSACTION;
 UPDATE scd_lab.raw.hosts_src
     SET is_superhost = TRUE,
-        updated_at    = '2026-03-01 10:00:00'
+        response_rate = 98,
+        updated_at = '2026-03-01 10:00:00'
 WHERE host_id = 3;
 
 INSERT INTO scd_lab.raw.host_change_log
@@ -25,7 +26,7 @@ BEGIN TRANSACTION;
 UPDATE scd_lab.raw.hosts_src
     SET is_superhost = FALSE,
         response_rate = 70,
-        updated_at    = '2026-03-01 14:00:00'
+        updated_at = '2026-03-01 14:00:00'
 WHERE host_id = 3;
 
 INSERT INTO scd_lab.raw.host_change_log

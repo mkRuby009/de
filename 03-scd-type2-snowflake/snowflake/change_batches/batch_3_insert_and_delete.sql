@@ -22,7 +22,7 @@ Only log keeps that time.
 */
 INSERT INTO scd_lab.raw.host_change_log
    (host_id, host_name, host_since, is_superhost, response_rate, updated_at, op)
-SELECT host_id, host_name, host_since, is_superhost, response_rate, updated_at, 'D'
+SELECT host_id, host_name, host_since, is_superhost, response_rate, '2026-04-01 09:00:00', 'D'
 FROM scd_lab.raw.hosts_src
 WHERE host_id = 5;
 
