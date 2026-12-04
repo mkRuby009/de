@@ -15,7 +15,7 @@ Four SQL scripts change the source table in batches: load five hosts, update one
 | Approach | How it builds history |
 |---|---|
 | A — dbt snapshot | Timestamp strategy with `hard_deletes: new_record`. Compares the source table with the snapshot on each run. |
-| B — Snowflake stream + procedure | A standard stream returns the changes since it was last consumed. A stored procedure ends the current version (`MERGE`) and inserts the new one (`INSERT`) in one transaction, because the stream offset moves only at commit. |
+| B — Snowflake stream  | A standard stream returns the changes since it was last consumed. I have created stored procedure that ends the current version (`MERGE`) and inserts the new one (`INSERT`) in one transaction, because the stream offset moves only at commit. |
 | C — Append-only change log | Every change is appended to a log table. A `LEAD` window function turns the log into validity ranges. |
 
 One model puts the three results in the same shape, and dbt tests lock the expected counts in place.
@@ -24,9 +24,9 @@ One model puts the three results in the same shape, and dbt tests lock the expec
 
 | Approach | Versions of host 3 | Host 5 delete time |
 |---|---|---|
-| A — dbt snapshot | `<count>` | `<time>` |
-| B — stream + procedure | `<count>` | `<time>` |
-| C — change log | `<count>` | `<time>` |
+| A — dbt snapshot | 2 | 2026-12-04 11:29:30 (run time) |
+| B — snowflake stream  | 2 | 2026-12-04 11:29:19 (run time) |
+| C — change log | 3 | 2026-04-01 09:00 (actual time as per data) |
 
 ## Inside dbt snapshot
 
