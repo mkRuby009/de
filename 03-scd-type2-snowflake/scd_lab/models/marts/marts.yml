@@ -1,0 +1,13 @@
+models:
+  - name: dim_host_log
+    description: Approach C. Type 2 dimension built from the append-only change log
+    columns:
+      - name: host_version_key
+        data_tests: [unique, not_null]
+      - name: valid_from
+        data_tests: [not_null]
+  - name: scd_all_approaches
+    description: All three approaches in one shape. One row per host version, per approach.
+
+  - name: scd_version_counts
+    description: Versions kept per host, per approach. Host 3 is my target for test case.

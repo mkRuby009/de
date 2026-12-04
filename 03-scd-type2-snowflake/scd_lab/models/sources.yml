@@ -1,0 +1,20 @@
+sources:
+  - name: raw
+    database: scd_lab
+    schema: raw
+    tables:
+      - name: hosts_src
+        description: Current state of each host. Approaches A and B read it.
+        columns:
+          - name: host_id
+            data_tests:
+              - not_null
+              - unique
+      - name: host_change_log
+        description: change log is append-only. Only Approach C will utilize it
+  - name: approach_b
+    database: scd_lab
+    schema: marts
+    tables:
+      - name: dim_host_approach_b
+        description: Approach B output. Built by Snowflake SQL, not by dbt.

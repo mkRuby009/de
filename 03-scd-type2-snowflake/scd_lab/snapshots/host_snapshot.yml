@@ -1,0 +1,13 @@
+snapshots:
+  - name: host_snapshot
+    relation: source('raw','hosts_src')
+    config:
+      schema: snapshots
+      unique_key: host_id
+      strategy: timestamp
+      updated_at: updated_at
+      hard_deletes: new_record  # new: a deleted host gets a deletion marker row
+    columns:
+      - name: dbt_scd_id
+        data_tests:
+          - unique
