@@ -14,7 +14,7 @@ SELECT
     expected.approach,
     expected.versions AS expected_versions,
     actual.versions AS actual_versions
-FROM (VALUES(('A', 2), ('B', 2), ('C', 3))) AS expected(approach, versions)
+FROM (VALUES ('A', 2), ('B', 2), ('C', 3)) AS expected (approach, versions)
 LEFT JOIN actual
     ON actual.approach = expected.approach
 WHERE COALESCE(actual.versions, 0) <> expected.versions

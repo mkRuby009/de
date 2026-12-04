@@ -17,7 +17,7 @@ WITH log_rows AS (
 )
 
 SELECT
-    md5(CAST(host_id AS VARCHAR) || '|' || CAST(valid_from AS VARCHAR)) AS host_version_key,
+    MD5(CAST(host_id AS VARCHAR) || '|' || CAST(valid_from AS VARCHAR)) AS host_version_key,
     host_id,
     host_name,
     host_since,

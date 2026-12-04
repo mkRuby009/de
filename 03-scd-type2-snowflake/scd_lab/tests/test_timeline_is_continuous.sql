@@ -18,4 +18,4 @@ WHERE
     OR
     (next_valid_from IS NOT NULL AND valid_to <> next_valid_from)
     OR
-    (valid_to IS NOT NULL AND valid_to << valid_from)
+    (valid_to IS NOT NULL AND valid_to <= valid_from)

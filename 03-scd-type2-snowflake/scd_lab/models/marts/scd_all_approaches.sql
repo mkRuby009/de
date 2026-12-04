@@ -2,7 +2,7 @@
 -- One row is added per host version in each approach run
 
 SELECT
-    'A' as approach,
+    'A' AS approach,
     host_id,
     is_superhost,
     response_rate,
