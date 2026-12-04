@@ -16,8 +16,8 @@ result, and the observations/Learnings.
  
 | # | Project | Objective | Stack |
 |---|---|---|---|
-| [02](02-iceberg-vs-delta-with-Spark) | Iceberg vs Delta Lake with Spark | Which table format handles repeated writes and OLAP scans better? | PySpark, Iceberg, Delta Lake, Parquet |
-| [05](05-spark-tuning-exercises) | Spark Tuning: Where a Job Loses Time | Find where a Spark job loses time (reads, shuffle, joins, skew, spill) and which setting fixes each | PySpark |
+| [02](02-iceberg-vs-delta-with-Spark) | Iceberg vs Delta Lake with Spark | Few test Scenarios to compare these formats in Spark | PySpark, Iceberg, Delta Lake, Parquet |
+| [05](05-spark-tuning-exercises) | Spark Tuning approaches | Frequent issues with Spark job (reads, shuffle, joins, skew, spill) and which setting fixes each | PySpark |
  
 ## Learning Curve Projects
  

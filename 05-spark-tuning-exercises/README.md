@@ -1,4 +1,4 @@
-# Spark Tuning: Job Optimization approaches
+# Spark Tuning exercises
 
 **Status:** WIP.
 
