@@ -1,7 +1,7 @@
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE scd_wh;
 
-CREATE OR REPLACE TABLE scd_lab.marts.dim_host_stream (
+CREATE OR REPLACE TABLE scd_lab.marts.dim_host_approach_b (
     host_version_key VARCHAR       NOT NULL,  -- surrogate key: one value per version
     host_id          NUMBER        NOT NULL,  -- business key
     host_name        VARCHAR,
@@ -26,7 +26,7 @@ BEGIN
     BEGIN TRANSACTION;
 
     -- pass 1: expire the version(setting is_current = FALSE) of the host that was updated or deleted
-    MERGE INTO scd_lab.marts.dim_host_stream AS target
+    MERGE INTO scd_lab.marts.dim_host_approach_b AS target
     USING (
         SELECT
             host_id,
@@ -50,7 +50,7 @@ BEGIN
     -- host on the first CALL) is not touched here. Pass 2 will insert it.
 
     -- pass 2: insert the new version of the host that was updated or inserted
-    INSERT INTO scd_lab.marts.dim_host_stream 
+    INSERT INTO scd_lab.marts.dim_host_approach_b 
         (host_version_key, host_id, host_name, host_since, is_superhost,
          response_rate, valid_from, valid_to, is_current)
     SELECT

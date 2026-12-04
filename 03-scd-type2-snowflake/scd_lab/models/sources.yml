@@ -16,5 +16,5 @@ sources:
     database: scd_lab
     schema: marts
     tables:
-      - name: dim_host_stream
+      - name: dim_host_approach_b
         description: Approach B output. Built by Snowflake SQL, not by dbt.
