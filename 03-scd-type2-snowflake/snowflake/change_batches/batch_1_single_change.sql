@@ -6,7 +6,7 @@ BEGIN TRANSACTION;
 
 UPDATE scd_lab.raw.hosts_src
     SET response_rate = 88,
-        updated_at    = '2026-02-01 10:00:00'
+        updated_at = '2026-02-01 10:00:00'
 WHERE host_id = 2;
 
 -- copying the row as it is into the log..
