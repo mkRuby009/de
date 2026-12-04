@@ -1,4 +1,4 @@
-# SCD Type 2 on Snowflake: Snapshot vs Stream vs Log
+# SCD Type 2 on Snowflake: Snapshot vs Stream vs Change Log
 
 `dbt snapshot` is the quick and smart approach to build a Slowly Changing Dimension Type 2, and it works without hassle. I wanted to find where it fails and what to use instead. So I built one host dimension three ways, from the same source, to answer one question:
 
@@ -28,8 +28,15 @@ One model puts the three results in the same shape, and dbt tests lock the expec
 | B — snowflake stream  | 2 | 2026-12-04 11:29:19 (run time) |
 | C — change log | 3 | 2026-04-01 09:00 (actual time as per data) |
 
-## Inside dbt snapshot
+All 12 dbt tests pass, and a second run with no new data changes nothing. Across all hosts, A and B keep 8 versions and C keeps 9.
 
+On 1 March, host 3 was a superhost (response rate 98) from 10:00 to 14:00. A and B have no row for those four hours, and their 74 row runs on until 14:00. Ask "what was host 3 at 11:00?" and A and B give the wrong answer.
+
+![Host 3 and host 5 in all three approaches](images/results_host3_host5.png)
+
+## Inside each approach
+
+### A — dbt snapshot
 The first `dbt snapshot` creates the table. After that, every run on Snowflake is one `MERGE`. This is the statement from `logs/dbt.log`:
 
 ![dbt snapshot MERGE from dbt.log](images/snapshot_merge.png)
@@ -37,6 +44,16 @@ The first `dbt snapshot` creates the table. After that, every run on Snowflake i
 dbt first compares the source table with the snapshot's current rows and stages the differences in a temporary table (`HOST_SNAPSHOT__dbt_tmp`).  
 A changed host gets two staging rows: an `update` row with the current version's `dbt_scd_id`, and an `insert` row with a new one.  
 So one `MERGE` ends the old version (`when matched`) and adds the new one (`when not matched`).
+
+### B — Snowflake stream
+After batch 2, before the procedure runs, the stream holds two rows for host 3: the old state (74) and the new state (70). The 98 in between never reaches the stream.
+
+![Stream after batch 2](images/stream_after_batch_2.png)
+
+### C — Append-only change log
+Every change is a new row. Rows 7 and 8 keep both host 3 updates, and row 10 keeps the real delete time of host 5.
+
+![Change log after all batches](images/change_log.png)
 
 ## Learnings
 
