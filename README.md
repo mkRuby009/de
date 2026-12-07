@@ -16,7 +16,7 @@ result, and the observations/Learnings.
  
 | # | Project | Objective | Stack |
 |---|---|---|---|
-| [02](02-iceberg-vs-delta-with-Spark) | Iceberg vs Delta Lake with Spark | Few test Scenarios to compare these formats in Spark | PySpark, Iceberg, Delta Lake, Parquet |
+| [02](02-iceberg-vs-delta-with-spark) | Iceberg vs Delta Lake with Spark | Few test Scenarios to compare these formats in Spark | PySpark, Iceberg, Delta Lake, Parquet |
 | [05](05-spark-tuning-exercises) | Spark Tuning approaches | Frequent issues with Spark job (reads, shuffle, joins, skew, spill) and which setting fixes each | PySpark |
  
 ## Learning Curve Projects
