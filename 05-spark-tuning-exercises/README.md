@@ -63,7 +63,7 @@ Each notebook ends with its own observations.
  
 ## Tuning approach
 
-Experiments in this project follow below order to debug a slow Spark job:-
+Experiments follow the order used to debug a slow Spark job:
 
 1. **Find the slow stage.** In the Spark UI, compare the slowest task with the median task for duration, shuffle read and spill.
 2. **Name the cause from the symptom.** A few slow tasks point to skew, from hot keys or NULL keys. Spill on every task points to too little memory per task. Many near-empty tasks point to the partition count. Many small output files point to the write.
