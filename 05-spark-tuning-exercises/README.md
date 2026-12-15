@@ -1,8 +1,6 @@
 # Spark Tuning exercises
 
-**Status:** done. I add runs here over time.
-
-**Objective:** find the usual causes of slow Spark jobs and a fix for each. One change per run, measured every time.
+**Objective:** Test the common causes of slow Spark jobs and a fix for each in each topic notebook.
 
 ## Setup
 
