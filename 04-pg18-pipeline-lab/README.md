@@ -45,9 +45,9 @@ Six settings differ from a default cluster ([conf/lab.conf](conf/lab.conf)). The
 
 ![The change file: line count, and one insert as JSON](docs/img/02-cdc-stream-2.png)
 
-**3. Safe replay.** Left: the first apply. Right: the same file applied again changes 0 rows. Source and target have the same checksum.
+**3. Safe replay.** The first apply changed 1,600 rows: 1,000 inserts, 500 updates and 100 deletes. Applied again, the same file changes 0 rows, and an `EXCEPT` check in both directions finds 0 rows that differ between source and target. (The screenshot shows an earlier md5 checksum check before using EXCEPT)
 
-![MERGE: the first run applies 1,600 changes; the second run changes 0 rows](docs/img/03-merge-replay.png)
+![MERGE applied again: 0 rows changed, 0 rows differ](docs/img/03-merge-replay.png)
 
 **4. Reader down, slot lost.** A 2M-row write to another table took the slot from `reserved` to `unreserved` (-174 MB of room), and the next checkpoint made it `lost`.
 
@@ -81,7 +81,7 @@ Six settings differ from a default cluster ([conf/lab.conf](conf/lab.conf)). The
 | --- | --- |
 | `COPY` of 5M rows into the partitioned table | 14.7 s |
 | Changes captured / reader lag after catch-up | 1,600 / 0 bytes |
-| Same change file applied twice | 0 rows changed the second time, same checksum |
+| Same change file applied twice | 0 rows changed the second time, 0 rows differ |
 | `safe_wal_size` after a 2M-row write to another table | 132 MB -> -174 MB, then `lost` |
 | 1-hour query with partition pruning | 1 of 16 partitions read |
 | BRIN vs B-tree size | 384 kB vs 107 MB |
