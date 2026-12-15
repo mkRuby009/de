@@ -61,16 +61,15 @@ Each notebook ends with its own observations.
  
 <img src="docs/img/exp9-cbo-plan.png" width="48%"> <img src="docs/img/exp9-aqe-plan.png" width="48%">
  
-## Learnings
- 
-- Read parallelism depends on bytes and cores, not on keys. Skew appears only after a shuffle on the key.
-- More shuffle partitions cannot split a hot key. AQE skew join can; salting is the fallback where AQE does not apply.
-- `explain()` shows the plan before AQE. The final plan is only in the SQL tab.
-- Spill on a few tasks points to skew. Spill on every task points to too little memory per task; prune columns before a wide operation.
-- The cheapest shuffle is the one that never runs: broadcast the small side, bucket tables that are joined repeatedly, and keep statistics so the planner can see a small side.
-- A partitioned write creates one file per task per partition value. Shape the data before the write with the rebalance hint.
-- NULL join keys behave like one hot key in outer joins. Inner joins filter them out before the shuffle.
-- Built-in functions first. A Python UDF moves every row out of the JVM and is opaque to the optimizer.
+## Tuning approach
+
+Experiments in this project follow below order to debug a slow Spark job:-
+
+1. **Find the slow stage.** In the Spark UI, compare the slowest task with the median task for duration, shuffle read and spill.
+2. **Name the cause from the symptom.** A few slow tasks point to skew, from hot keys or NULL keys. Spill on every task points to too little memory per task. Many near-empty tasks point to the partition count. Many small output files point to the write.
+3. **Remove work before tuning it.** Broadcasting the small side, pruning columns and using built-in functions instead of Python UDFs save more than any configuration change.
+4. **Let the engine adapt.** AQE corrects partition counts, skewed joins and join strategies at runtime. Table statistics let the planner choose correctly before the first shuffle runs.
+5. **Verify in the plan.** Every fix is checked in the physical plan and the task metrics, not in wall time alone.
  
 ## Potential TODOs
  
