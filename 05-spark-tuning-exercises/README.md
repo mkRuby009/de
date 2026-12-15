@@ -1,53 +1,83 @@
-# Spark Tuning exercises
-
-**Objective:** Test the common causes of slow Spark jobs and a fix for each in each topic notebook.
-
+# Spark Tuning Exercises
+ 
+**Objective:** Reproduce the common causes of slow Spark jobs on a small cluster, apply a fix for each, and verify the fix in the query plan and the Spark UI.
+ 
 ## Setup
-
-- **Data:** about 1.64M employee rows in 2 CSV files (about 157 MB). Departments 9 and 10 are made heavy on purpose, 420k rows each, the others about 100k.
-- **Cluster:** Spark 4.3.0 standalone on my laptop. 2 workers, 2 executors with 4 cores and 512 MB each. Small on purpose, so skew and spill show up.
-- **Method:** one change per run. Each run twice; I report the second, because the first warms the cache. Times come from `%%time` in the notebooks. Tasks, skew and spill come from the Spark UI (Stages and SQL tabs).
-
+ 
+- **Data:** about 1.64M employee rows in 2 CSV files and a 10-row department table. Departments 9 and 10 are skewed on purpose (420k rows each, the others about 100k).
+- **Cluster:** Spark 4.3.0 standalone on a laptop, 2 executors with 4 cores and 512 MB each. The executors are kept small so that skew and spill show up at this data size.
+- **Method:** one change per run, each run twice. The evidence is the plan and the Spark UI metrics (tasks, shuffle read, spill, written files). Wall times at this scale are only indicative.
+- AQE and broadcast thresholds are scaled down to the data size where needed. The default value is noted next to each setting in the notebooks.
+ 
 ## Experiments
-
-| # | Area | Question | Change tested | What I measure |
-|---|---|---|---|---|
-| [1](01-read.ipynb) | Read | How many partitions does a file read make, and why? | `spark.sql.files.maxPartitionBytes`; CSV vs Parquet | Partition count, read time |
-| [2](02-shuffle.ipynb) | Shuffle | Is the shuffle partition count right for this data? | `spark.sql.shuffle.partitions`; AQE coalescing on and off | Task count, time |
-| [3](03-join.ipynb) | Join | When does a broadcast join beat a sort-merge join? | Broadcast hint, shuffle hash hint, bucketed tables | Exchanges in the plan, stages, time |
-| [4](04-skew.ipynb) | Skew | Why does one task run much longer than the rest? | AQE skew join settings; salting | Slowest task vs median task |
-| [5](05-spill.ipynb) | Spill | Why does a task spill to disk? | Fewer columns; more shuffle partitions; cores per executor | Spill (memory and disk) |
-
-## Results
-
-| # | Before | After | What made the difference |
-|---|---|---|---|
-| 1 | CSV, 2 columns: <t> s | Parquet, 2 columns: <t> s | Parquet reads only the columns asked for |
-| 2 | 200 partitions: 200 tasks, <t> s | AQE coalesce: <n> task, <t> s | 10 keys don't need 200 tasks |
-| 3 | Sort-merge: 2 exchanges, <t> s | Broadcast: no exchange on emp, <t> s | The small side is copied, the big side never moves |
-| 4 | Slowest task <t> s, median <t> s | AQE: <t> s / <t> s. Salting: <t> s / <t> s | The fat partition is cut into pieces |
-| 5 | Spill <m> MiB memory, <d> MiB disk | 3 columns: <m> / <d>. 32 partitions: <m> / <d>. 2 cores: <m> / <d> | Smaller rows, smaller partitions, or more memory per task |
-
+ 
+| # | Problem | Fixes tested |
+|---|---|---|
+| [1](01-read.ipynb) | How a file read is split into partitions | `spark.sql.files.maxPartitionBytes`, CSV vs Parquet |
+| [2](02-shuffle.ipynb) | 200 shuffle tasks for a 10-key aggregation | `spark.sql.shuffle.partitions`, AQE partition coalescing |
+| [3](03-join.ipynb) | A 1.64M-row table shuffled to join a 10-row table | Broadcast join, shuffled hash join (hint and AQE), bucketed tables |
+| [4](04-skew-tests.ipynb) | A few tasks much slower than the rest | AQE skew join, salting |
+| [5](05-spill.ipynb) | Spill on every task during a sort | Column pruning, more shuffle partitions, fewer cores per executor |
+| [6](06-small-files-problem.ipynb) | Many small files from a partitioned write | `coalesce`, `repartition`, rebalance hint, `maxRecordsPerFile` |
+| [7](07-udf-tests.ipynb) | A Python UDF for a simple string transformation | Built-in function |
+| [8](08-null-join-keys.ipynb) | NULL join keys collected in one task of an outer join | `spark.sql.shuffle.spreadNullJoinKeys.enabled`, split and union |
+| [9](09-table-stats.ipynb) | A small aggregate not broadcast, for lack of statistics | `ANALYZE TABLE` with CBO, AQE at runtime |
+ 
+Each notebook ends with its own observations.
+ 
+## Spark UI snapshots
+ 
+**Shuffle partitions.** AQE coalesced the 200 shuffle partitions of a 10-key aggregation into one, at runtime.
+ 
+![AQE coalesce](docs/img/exp2-aqe-coalesce.png)
+ 
+**Joins.** Left to right: sort merge join (Exchange and Sort on both sides), broadcast hash join (no Exchange on emp), and the same sort merge join converted by AQE to a shuffled hash join (no Sort).
+ 
+<img src="docs/img/exp3-smj-plan.png" width="32%"> <img src="docs/img/exp3-bhj-plan.png" width="32%"> <img src="docs/img/exp3-aqe-shj-plan.png" width="32%">
+ 
+**Skew.** The tasks holding the hot departments run far longer than the median task. AQE splits the skewed partitions at runtime (`SortMergeJoin(skew=true)`).
+ 
 ![skewed join before the fix](docs/img/exp4-skew-before.png)
-
+ 
 ![AQE skew join plan](docs/img/exp4-aqe-skew-plan.png)
-
-## What I learned
-
-- A read is split by bytes, about one split per core. `maxPartitionBytes` is only a ceiling.
-- More shuffle partitions can't split one key, and with few keys most tasks stay empty.
-- AQE marks a partition as skewed only above both the byte threshold and factor x median. The median counts empty partitions.
-- `explain()` before an action shows the plan before AQE. The real plan is in the SQL tab.
-- Spill that is the same on every task is a memory problem, not skew.
-
-## Cluster notes
-
-- Small executors (512 MB, 4 cores) leave each task only a few tens of MB to sort with. Fewer cores per executor gives each task more.
-
-## Future TODOs
-
-- Table statistics: `ANALYZE TABLE`, `explain(mode="cost")`
-- `REBALANCE` hint before a write, against small files
-- AQE switch from sort-merge to shuffle hash join
-- Storage partition join on Iceberg tables
-- Python UDF vs built-in function
+ 
+**Spill.** Every task spills about the same amount, so the cause is memory per task, not skew. With only the needed columns, the sort fits in memory.
+ 
+![spill before](docs/img/exp5-spill-before.png)
+ 
+![spill after](docs/img/exp5-spill-after.png)
+ 
+**Small files.** With the rebalance hint, the partitioned write produced 14 files instead of 54 with `partitionBy` alone. The hot departments got a few files each, the others one.
+ 
+![rebalance write](docs/img/exp6-files-rebalance.png)
+ 
+**NULL join keys.** Before: one task reads every row with a NULL key. After `spreadNullJoinKeys`: the NULL rows are spread over all tasks.
+ 
+![NULL keys before](docs/img/exp8-null-skew-before.png)
+ 
+![NULL keys spread](docs/img/exp8-null-spread-after.png)
+ 
+**Table statistics.** Left: with CBO and column statistics, the aggregate is broadcast at planning time and emp is never shuffled. Right: AQE reaches the same broadcast join only at runtime, after emp has already been shuffled.
+ 
+<img src="docs/img/exp9-cbo-plan.png" width="48%"> <img src="docs/img/exp9-aqe-plan.png" width="48%">
+ 
+## Learnings
+ 
+- Read parallelism depends on bytes and cores, not on keys. Skew appears only after a shuffle on the key.
+- More shuffle partitions cannot split a hot key. AQE skew join can; salting is the fallback where AQE does not apply.
+- `explain()` shows the plan before AQE. The final plan is only in the SQL tab.
+- Spill on a few tasks points to skew. Spill on every task points to too little memory per task; prune columns before a wide operation.
+- The cheapest shuffle is the one that never runs: broadcast the small side, bucket tables that are joined repeatedly, and keep statistics so the planner can see a small side.
+- A partitioned write creates one file per task per partition value. Shape the data before the write with the rebalance hint.
+- NULL join keys behave like one hot key in outer joins. Inner joins filter them out before the shuffle.
+- Built-in functions first. A Python UDF moves every row out of the JVM and is opaque to the optimizer.
+ 
+## Potential TODOs
+ 
+- Storage partition join on Iceberg tables: two tables bucketed the same way on the join key, joined without a shuffle.
+ 
+## References
+ 
+- https://spark.apache.org/docs/latest/sql-performance-tuning.html
+- https://spark.apache.org/docs/latest/configuration.html
+ 
